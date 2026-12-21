@@ -1,5 +1,24 @@
 # 北京科技大学试卷 LaTeX 模板
 
+## 历年卷模式
+
+这是 [htharoldht/USTBExam](https://github.com/htharoldht/USTBExam) 的衍生版本。原版示例仍以
+[demo.tex](demo.tex) 为入口，依赖 exam-zh。新增的 [booklet.tex](booklet.tex) 复用原卷的双行标题、
+考生信息栏和装订线样式，使用 ctexart、Fandol、geometry、array、hyperref 和 amssymb。
+
+- 运行 `latexmk booklet.tex`，或运行 `tectonic -X compile booklet.tex`。使用 XeLaTeX 时请至少编译两次。
+- 通过 `\documentclass[booklet]{USTBExam}` 启用。独立复制时同时带上 `USTBExam.cls` 和 `ustbexam-booklet.sty`。
+- 用 `parts={一,二,四}` 指定原卷的实际大题编号，计分栏按数量等宽排布。`session`、`type` 可留空。
+- `\ExamChoices` 按选项宽度选择四列、两列或单列。每道题及其选项可放进 `examitem` 防止拆页。
+- `answers=true` 会在运行 `\ExamSolutions{...}` 的位置另起答案页。默认 `false` 跳过整段答案。
+  只分发练习 PDF 时请勿一并发送源码。
+- 单份试题用 `\ExamFooter` 设置页脚。多套合订可重复调用 `\ustbexamsetup`，在 `\maketitle`
+  前换页。`\ExamSection` 与 `\ExamMarker` 可以创建书签供 `\hyperlink` 跳转。
+
+使用 XeLaTeX 构建时，默认只运行一次 latexmk 任务。需要持续预览时再传 `-pvc`。批处理不修改源文件，不删除同目录下的其他文件。
+
+## 原版说明
+
 用 [exam-zh](https://gitee.com/xkwxdyy/exam-zh) 进行了重构, 基本没有做破坏性更新
 
 基于 `exam-zh` 的先进性, 你可以在此获得更好的格式与内容分离体验, 基本上只需要进行专注题目解析的录入

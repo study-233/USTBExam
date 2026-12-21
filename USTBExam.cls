@@ -1,6 +1,34 @@
 \NeedsTeXFormat{LaTeX2e}
 \RequirePackage{expl3}
-\ProvidesExplClass {USTBExam} {2026-03-30} {v2.3.9} {An exam template for USTB}
+\ProvidesExplClass {USTBExam} {2026-12-21} {2.4.0} {USTB exam template with booklet option}
+
+% LPPL derivative: shared title and optional print booklet, see README.
+\NewDocumentCommand \USTBExamHeading { m m m m }
+  {
+    \par\begingroup
+      \centering\kaishu\LARGE\ifustbbooklet\mdseries\else\bfseries\fi
+      北京科技大学\tl_if_blank:nF{#1}{\enspace #1}\par
+      \underline{\quad #2\quad}\enspace #3#4\par
+    \endgroup
+  }
+\NewDocumentCommand \USTBExamIdentity {}
+  {
+    \par\noindent
+    {\kaishu 院(系)\hrulefill\,~班级\hrulefill\,~姓名\hrulefill\,~
+       学号\hrulefill\,~考试教室\hrulefill}\par
+  }
+
+% Choose the backend before loading the parent class.
+\newif\ifustbbooklet
+\@ifclasswith{USTBExam}{booklet}{\ustbbooklettrue}{}
+\ifustbbooklet
+  \DeclareOption{booklet}{}
+  \DeclareOption*{\PassOptionsToClass{\CurrentOption}{ctexart}}
+  \ProcessOptions*
+  \LoadClass[UTF8,zihao=-4,fontset=fandol,twoside]{ctexart}
+  \RequirePackage{ustbexam-booklet}
+  \expandafter\endinput
+\fi
 
 \AddToHook{package/exam-zh-symbols/before}{%
     \AtBeginDocument{\let\savedsim=\sim}
@@ -9,13 +37,10 @@
     \AtBeginDocument{\let\sim=\savedsim}
   }
 
-% 加载文档类和宏包
-\LoadClass {exam-zh}
-
-% 处理文档类选项
-\PassOptionsToClass { UTF8,  scheme = chinese, openany } { exam-zh }
+% 先传递显式选项，再加载文档类。
 \DeclareOption* { \PassOptionsToClass { \CurrentOption } { exam-zh } }
 \ProcessOptions*
+\LoadClass {exam-zh}
 
 % 使用 l3keys 定义 \ustbexamsetup 配置命令
 \NewDocumentCommand \ustbexamsetup { m }
@@ -106,15 +131,16 @@
   }
 
 % title 里的课程名
+\dim_new:N \l__ustbexam_course_width_dim
 \tl_new:N \l__ustbexam_title_course_real
 \AtBeginDocument{
     \str_if_empty:NF {\l__ustbexam_title_course_str}
       {
         \hbox_set:Nn \l_tmpa_box {\l__ustbexam_title_course_str}
-        \dim_set:Nn \l_tmpa_dim { \box_wd:N \l_tmpa_box * 2 }
+        \dim_set:Nn \l__ustbexam_course_width_dim { \box_wd:N \l_tmpa_box * 2 }
         \tl_set:Nn \l__ustbexam_title_course_real
           {
-            \__examzh_spread_box:nn { \l_tmpa_dim } { \l__ustbexam_title_course_str }
+            \__examzh_spread_box:nn { \l__ustbexam_course_width_dim } { \l__ustbexam_title_course_str }
           }
       }
   }
@@ -169,27 +195,14 @@
   {
     \cleardoublepage
     \chapter{北京科技大学 \l_ustbexam_title_tl}
-    \begingroup
-    \begin { center }
-    \let \footnote \thanks
-      {
-        \kaishu
-        \LARGE \bfseries 北京科技大学~ \int_eval:n { \l__ustbexam_title_year_int } -- \int_eval:n {\l__ustbexam_title_year_int + 1} ~学年\,%
-        第~ \l__ustbexam_title_semester{} ~学期 \par
-        \underline{\quad \l__ustbexam_title_course_real \quad} \l__ustbexam_title_suffix_real \l__ustbexam_title_type_real
-      }
-    \end { center }
-    \endgroup
-    \begingroup
-      {
-        \kaishu
-        院(系)\hrulefill\,~
-        班级\hrulefill\,~
-        姓名\hrulefill\,~
-        学号\hrulefill\,~
-        考试教室\hrulefill\,
-      }
-    \endgroup
+    \USTBExamHeading
+      { \int_eval:n { \l__ustbexam_title_year_int } -- \int_eval:n { \l__ustbexam_title_year_int + 1 }
+        ~学年\, 第~ \l__ustbexam_title_semester{} ~学期 }
+      { \l__ustbexam_title_course_real }
+      { \l__ustbexam_title_suffix_real }
+      { \l__ustbexam_title_type_real }
+    \medskip
+    \USTBExamIdentity
     \begingroup
       {\kaishu \bfseries \ScoreTable { \l__ustbexam_title_total_part_int } }
     \endgroup

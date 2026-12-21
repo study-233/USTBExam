@@ -1,0 +1,27 @@
+% !TEX program = xelatex
+\documentclass[booklet]{USTBExam}
+\ustbexamsetup{answers=true,title={
+  session={2025--2026 学年第二学期},course={高等数学},type=A,
+  parts={一,二},instructions={请将计算过程写在试卷上。}}}
+\begin{document}
+\ExamFooter{高等数学试卷（A 卷）}
+\maketitle
+\bigskip
+\ExamSection{choice}{一、单项选择题}{（本题 5 分）}
+\begin{examitem}{1}
+  函数 $f(x)=x^2$ 在 $x=2$ 处的导数是（\quad）。
+  \ExamChoices{$0$}{$1$}{$2$}{$4$}
+\end{examitem}
+\bigskip
+\ExamSection{calc}{二、计算题}{（本题 5 分）}
+\begin{examitem}{1}
+  计算 $\displaystyle\int_0^2 x^2\,\mathrm{d}x$。
+\end{examitem}
+\ExamSolutions{
+  \ExamMarker{key}{参考答案}
+  {\Large\heiti 参考答案}\par\bigskip
+  \hyperlink{choice}{一、单项选择题}\quad D。由 $f'(x)=2x$ 得 $f'(2)=4$。\par\bigskip
+  \hyperlink{calc}{二、计算题}\quad $\displaystyle\int_0^2 x^2\,\mathrm{d}x
+  =\left.\frac{x^3}{3}\right|_0^2=\frac83$。
+}
+\end{document}
